@@ -3,6 +3,12 @@ package com.daddypixels.browser;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -29,6 +35,7 @@ import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.URLUtil;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -69,7 +76,8 @@ public class MainActivity extends Activity {
     static class Skin {
         int bar, barText, field, fieldText, accent, page, border;
         Typeface font;
-        boolean terminal;
+        boolean terminal, dark;
+        String name;
     }
 
     SharedPreferences prefs;
@@ -93,7 +101,7 @@ public class MainActivity extends Activity {
         super.onCreate(saved);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         prefs = getSharedPreferences("dp", MODE_PRIVATE);
-        skin = makeSkin(prefs.getBoolean("fallout", false));
+        skin = makeSkin(skinName());
         buildUi();
 
         Uri start = getIntent() != null ? getIntent().getData() : null;
@@ -107,12 +115,15 @@ public class MainActivity extends Activity {
             addContentView(intro, new ViewGroup.LayoutParams(-1, -1));
         }
         ui.postDelayed(() -> checkForUpdate(false), 4000);
+        ui.postDelayed(this::startCardAlerts, 6000);
+        openCardDropFrom(getIntent());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (intent.getData() != null) newTab(intent.getData().toString());
+        openCardDropFrom(intent);
     }
 
     @Override
@@ -138,9 +149,21 @@ public class MainActivity extends Activity {
     }
 
     // =================================================================== skins
-    Skin makeSkin(boolean fallout) {
+    static final String[] SKIN_NAMES = {"pixels", "dark", "fallout"};
+    static final String[] SKIN_LABELS = {"Daddy Pixels", "Daddy Pixels Dark", "Daddy Fallout"};
+
+    String skinName() {
+        String n = prefs.getString("skin", null);
+        if (n == null) n = prefs.getBoolean("fallout", false) ? "fallout" : "pixels";   // older versions
+        return n.equals("dark") || n.equals("fallout") ? n : "pixels";
+    }
+
+    Skin makeSkin(String name) {
+        boolean fallout = name.equals("fallout");
         Skin s = new Skin();
+        s.name = name;
         s.terminal = fallout;
+        s.dark = name.equals("dark");
         try {
             s.font = Typeface.createFromAsset(getAssets(), fallout ? "fonts/VT323-Regular.ttf" : "fonts/Silkscreen-Regular.ttf");
         } catch (Exception e) {
@@ -151,6 +174,11 @@ public class MainActivity extends Activity {
             s.field = Color.parseColor("#0f2a17"); s.fieldText = Color.parseColor("#3cff7a");
             s.accent = Color.parseColor("#3cff7a"); s.page = Color.parseColor("#07140b");
             s.border = Color.parseColor("#1f9a48");
+        } else if (s.dark) {
+            s.bar = Color.parseColor("#3b2752"); s.barText = Color.parseColor("#9db4ff");
+            s.field = Color.parseColor("#1a2747"); s.fieldText = Color.parseColor("#c9d6ff");
+            s.accent = Color.parseColor("#ff6fb5"); s.page = Color.parseColor("#12142a");
+            s.border = Color.parseColor("#9db4ff");
         } else {
             s.bar = Color.parseColor("#ffd3ea"); s.barText = Color.parseColor("#2f5fe0");
             s.field = Color.parseColor("#d3f1ff"); s.fieldText = Color.parseColor("#2f5fe0");
@@ -160,7 +188,7 @@ public class MainActivity extends Activity {
         return s;
     }
 
-    String homeUrl() { return (skin.terminal ? HOME_FALLOUT : HOME_PIXELS) + "?se=" + Uri.encode(searchPrefix()); }
+    String homeUrl() { return (skin.terminal ? HOME_FALLOUT : HOME_PIXELS) + "?se=" + Uri.encode(searchPrefix()) + (skin.dark ? "&dark=1" : ""); }
 
     // search engines: Google by default, WebCrawler (lite) on slower phones
     static final String[][] ENGINES = {
@@ -211,7 +239,7 @@ public class MainActivity extends Activity {
         b.setTextSize(skin.terminal ? 22 : 16);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(8), 0, dp(8), 0);
-        if (!skin.terminal) b.setBackground(box(Color.WHITE, skin.border));
+        if (!skin.terminal) b.setBackground(box(skin.dark ? Color.parseColor("#1c1f3a") : Color.WHITE, skin.border));
         b.setOnClickListener(click);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(36));
         lp.setMargins(dp(3), 0, dp(3), 0);
@@ -224,7 +252,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 21) {
             w.setStatusBarColor(skin.terminal ? Color.BLACK : skin.bar);
             w.setNavigationBarColor(skin.terminal ? Color.BLACK : skin.bar);
-            if (!skin.terminal && Build.VERSION.SDK_INT >= 23)
+            if (!skin.terminal && !skin.dark && Build.VERSION.SDK_INT >= 23)
                 w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
         }
         root = new LinearLayout(this);
@@ -243,7 +271,7 @@ public class MainActivity extends Activity {
         urlBox = new EditText(this);
         urlBox.setSingleLine(true);
         urlBox.setHint(skin.terminal ? "> ENTER ADDRESS_" : "search or type a URL...");
-        urlBox.setHintTextColor(skin.terminal ? Color.parseColor("#1f9a48") : Color.parseColor("#7f9be8"));
+        urlBox.setHintTextColor(skin.terminal ? Color.parseColor("#1f9a48") : Color.parseColor(skin.dark ? "#6f7fb8" : "#7f9be8"));
         urlBox.setTextColor(skin.fieldText);
         urlBox.setTypeface(skin.terminal ? skin.font : Typeface.MONOSPACE);
         urlBox.setTextSize(skin.terminal ? 20 : 14);
@@ -278,10 +306,10 @@ public class MainActivity extends Activity {
         setContentView(root);
     }
 
-    void setSkin(boolean fallout) {
-        prefs.edit().putBoolean("fallout", fallout).apply();
+    void setSkin(String name) {
+        prefs.edit().putString("skin", name).putBoolean("fallout", name.equals("fallout")).apply();
         boolean onHome = current != null && isHome(current.getUrl());
-        skin = makeSkin(fallout);
+        skin = makeSkin(name);
         for (WebView t : tabs) ((ViewGroup) t.getParent()).removeView(t);
         buildUi();
         for (WebView t : tabs) { content.addView(t, new FrameLayout.LayoutParams(-1, -1)); t.setVisibility(t == current ? View.VISIBLE : View.GONE); }
@@ -526,7 +554,7 @@ public class MainActivity extends Activity {
         ((ViewGroup) getWindow().getDecorView()).removeView(fullscreenView);
         fullscreenView = null;
         getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        getWindow().getDecorView().setSystemUiVisibility(!skin.terminal && Build.VERSION.SDK_INT >= 23
+        getWindow().getDecorView().setSystemUiVisibility(!skin.terminal && !skin.dark && Build.VERSION.SDK_INT >= 23
                 ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0);
         if (fullscreenCallback != null) fullscreenCallback.onCustomViewHidden();
         fullscreenCallback = null;
@@ -549,7 +577,9 @@ public class MainActivity extends Activity {
         m.getMenu().add(0, 2, 0, "Home");
         m.getMenu().add(0, 3, 0, "Reload");
         m.getMenu().add(0, 4, 0, "♥ Card Drop");
-        m.getMenu().add(0, 5, 0, skin.terminal ? "Skin: switch to Daddy Pixels" : "Skin: switch to Daddy Fallout");
+        m.getMenu().add(0, 5, 0, "Skin: " + SKIN_LABELS[java.util.Arrays.asList(SKIN_NAMES).indexOf(skin.name)]);
+        m.getMenu().add(0, 15, 0, "📺 Pop-out video");
+        m.getMenu().add(0, 16, 0, (prefs.getBoolean("cdalerts", true) ? "✓ " : "   ") + "Card Drop alerts");
         m.getMenu().add(0, 6, 0, (prefs.getBoolean("adblock", true) ? "✓ " : "   ") + "Ad + tracker blocker");
         m.getMenu().add(0, 7, 0, (prefs.getBoolean("shield", true) ? "✓ " : "   ") + "Scam / phishing shield");
         m.getMenu().add(0, 8, 0, (prefs.getBoolean("desktop", false) ? "✓ " : "   ") + "Desktop site");
@@ -565,7 +595,15 @@ public class MainActivity extends Activity {
                 case 2: current.loadUrl(homeUrl()); break;
                 case 3: current.reload(); break;
                 case 4: current.loadUrl(cardDropUrl()); break;
-                case 5: setSkin(!skin.terminal); break;
+                case 5:
+                    new AlertDialog.Builder(this).setTitle("Pick a skin")
+                            .setItems(SKIN_LABELS, (d, i) -> setSkin(SKIN_NAMES[i])).show();
+                    break;
+                case 15: popOutVideo(); break;
+                case 16:
+                    toggle("cdalerts", true, "Card Drop alerts");
+                    startCardAlerts();
+                    break;
                 case 6: toggle("adblock", true, "Ad blocker"); break;
                 case 7: toggle("shield", true, "Phishing shield"); break;
                 case 8:
@@ -612,10 +650,133 @@ public class MainActivity extends Activity {
 
     void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_SHORT).show(); }
 
+    // =================================================================== pop-out video (picture-in-picture)
+    static final String FIND_VIDEO_JS = "(function(){var vs=[].slice.call(document.querySelectorAll('video')).filter(function(v){return v.offsetWidth>60&&v.offsetHeight>40;});"
+            + "if(!vs.length)return null;vs.sort(function(a,b){return b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight;});"
+            + "return {w:vs[0].videoWidth||16,h:vs[0].videoHeight||9};})()";
+    static final String FILL_VIDEO_JS = "(function(){if(!document.getElementById('dp-pop-css')){var st=document.createElement('style');st.id='dp-pop-css';"
+            + "st.textContent='html,body{overflow:hidden!important;background:#000!important}body *{visibility:hidden!important}'+"
+            + "'.dp-anc{visibility:visible!important;transform:none!important;filter:none!important;contain:none!important;will-change:auto!important}'+"
+            + "'.dp-pop{visibility:visible!important;position:fixed!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important;'+"
+            + "'max-width:none!important;max-height:none!important;margin:0!important;transform:none!important;z-index:2147483647!important;background:#000!important;object-fit:contain!important}';"
+            + "(document.head||document.documentElement).appendChild(st);}"
+            + "var vs=[].slice.call(document.querySelectorAll('video')).filter(function(v){return v.offsetWidth>60||v.classList.contains('dp-pop');});if(!vs.length)return false;"
+            + "vs.sort(function(a,b){return b.offsetWidth*b.offsetHeight-a.offsetWidth*a.offsetHeight;});var v=document.querySelector('video.dp-pop')||vs[0];"
+            + "v.classList.add('dp-pop');for(var e=v.parentElement;e&&e!==document.body;e=e.parentElement)e.classList.add('dp-anc');"
+            + "if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){});}return true;})()";
+    static final String UNFILL_VIDEO_JS = "(function(){var s=document.getElementById('dp-pop-css');if(s)s.remove();"
+            + "[].slice.call(document.querySelectorAll('.dp-pop,.dp-anc')).forEach(function(e){e.classList.remove('dp-pop','dp-anc');});})()";
+    boolean pipVideo = false;
+
+    void popOutVideo() {
+        if (Build.VERSION.SDK_INT < 26) { toast("Pop-out video needs Android 8 or newer"); return; }
+        if (current == null) return;
+        if (fullscreenView != null) { enterPip(16, 9); return; }
+        current.evaluateJavascript(FIND_VIDEO_JS, v -> {
+            if (v == null || v.equals("null")) { toast("No video on this page - start a video first"); return; }
+            int w = 16, h = 9;
+            try { JSONObject o = new JSONObject(v); w = o.optInt("w", 16); h = o.optInt("h", 9); } catch (Exception ignored) {}
+            pipVideo = true;
+            current.evaluateJavascript(FILL_VIDEO_JS, null);
+            enterPip(w, h);
+        });
+    }
+
+    void enterPip(int w, int h) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        if (w <= 0 || h <= 0) { w = 16; h = 9; }
+        float r = (float) w / h;                 // Android only allows shapes between 1:2.39 and 2.39:1
+        if (r > 2.39f) { w = 239; h = 100; } else if (r < 1 / 2.39f) { w = 100; h = 239; }
+        try {
+            enterPictureInPictureMode(new android.app.PictureInPictureParams.Builder()
+                    .setAspectRatio(new android.util.Rational(w, h)).build());
+        } catch (Exception e) {
+            toast("Pop-out video isn't allowed on this phone");
+            if (pipVideo && current != null) current.evaluateJavascript(UNFILL_VIDEO_JS, null);
+            pipVideo = false;
+        }
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean inPip, Configuration cfg) {
+        super.onPictureInPictureModeChanged(inPip, cfg);
+        if (topBar != null) topBar.setVisibility(inPip ? View.GONE : View.VISIBLE);
+        if (progress != null) progress.setVisibility(inPip ? View.GONE : View.VISIBLE);
+        if (!inPip && pipVideo) {
+            pipVideo = false;
+            if (current != null) current.evaluateJavascript(UNFILL_VIDEO_JS, null);
+        }
+    }
+
+    @Override
+    protected void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (fullscreenView != null) enterPip(16, 9);   // leaving a full screen video? keep it playing in a little window
+    }
+
+    // =================================================================== Card Drop alerts
+    WebView alertView;
+
+    class AlertBridge {
+        @JavascriptInterface
+        public void alert(String title, String msg) { ui.post(() -> cardDropAlert(title, msg)); }
+    }
+
+    void startCardAlerts() {
+        if (!prefs.getBoolean("cdalerts", true)) { stopCardAlerts(); return; }
+        if (alertView != null) return;
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 9);
+        alertView = new WebView(this);
+        WebSettings s = alertView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        alertView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) { return true; }   // it stays on Card Drop
+        });
+        alertView.addJavascriptInterface(new AlertBridge(), "DPAndroid");
+        alertView.setAlpha(0f);
+        ((ViewGroup) getWindow().getDecorView()).addView(alertView, new FrameLayout.LayoutParams(1, 1));
+        alertView.loadUrl(CARD_DROP_URL + "?bg=1&v=" + Uri.encode(BuildConfig.VERSION_NAME));
+    }
+
+    void stopCardAlerts() {
+        if (alertView == null) return;
+        ((ViewGroup) alertView.getParent()).removeView(alertView);
+        alertView.destroy();
+        alertView = null;
+    }
+
+    void cardDropAlert(String title, String msg) {
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        boolean allowed = nm != null && (Build.VERSION.SDK_INT < 24 || nm.areNotificationsEnabled());
+        if (!allowed) { toast(title + " - " + msg); return; }
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel("carddrop", "Card Drop alerts", NotificationManager.IMPORTANCE_DEFAULT));
+            b = new Notification.Builder(this, "carddrop");
+        } else {
+            b = new Notification.Builder(this);
+        }
+        Intent open = new Intent(this, MainActivity.class).putExtra("carddrop", true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi = PendingIntent.getActivity(this, 1, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        b.setSmallIcon(R.mipmap.ic_launcher).setContentTitle(title).setContentText(msg).setAutoCancel(true).setContentIntent(pi);
+        nm.notify((title + msg).hashCode(), b.build());
+    }
+
+    void openCardDropFrom(Intent intent) {
+        if (intent != null && intent.getBooleanExtra("carddrop", false) && current != null) {
+            intent.removeExtra("carddrop");
+            current.loadUrl(cardDropUrl());
+        }
+    }
+
     // =================================================================== updater
     /** Looks for a newer Daddy Pixels APK on the GitHub releases page. */
     /** Card Drop gets told which version this is - old versions are asked to update first. */
-    String cardDropUrl() { return CARD_DROP_URL + "?v=" + Uri.encode(BuildConfig.VERSION_NAME) + (skin.terminal ? "&skin=fallout" : "&skin=pixels"); }
+    String cardDropUrl() { return CARD_DROP_URL + "?v=" + Uri.encode(BuildConfig.VERSION_NAME) + "&skin=" + skin.name; }
 
     void checkForUpdate(boolean manual) {
         if (manual) toast("Checking for updates...");
