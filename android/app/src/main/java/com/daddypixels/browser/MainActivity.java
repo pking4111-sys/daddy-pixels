@@ -139,12 +139,16 @@ public class MainActivity extends Activity {
         if (current != null) current.onResume();
     }
 
+    long lastBack = 0;
+
     @Override
     public void onBackPressed() {
         if (intro != null) { intro.finish(); return; }
         if (fullscreenView != null) { exitFullscreen(); return; }
         if (current != null && current.canGoBack()) { current.goBack(); return; }
         if (tabs.size() > 1) { closeTab(current); return; }
+        long t = System.currentTimeMillis();
+        if (t - lastBack > 2000) { lastBack = t; toast("Press back again to close Daddy Pixels"); return; }
         super.onBackPressed();
     }
 
@@ -239,9 +243,10 @@ public class MainActivity extends Activity {
         b.setTextSize(skin.terminal ? 22 : 16);
         b.setGravity(Gravity.CENTER);
         b.setPadding(dp(8), 0, dp(8), 0);
+        b.setMinWidth(dp(42));
         if (!skin.terminal) b.setBackground(box(skin.dark ? Color.parseColor("#1c1f3a") : Color.WHITE, skin.border));
         b.setOnClickListener(click);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(36));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, dp(42));
         lp.setMargins(dp(3), 0, dp(3), 0);
         b.setLayoutParams(lp);
         return b;
@@ -274,7 +279,7 @@ public class MainActivity extends Activity {
         urlBox.setHintTextColor(skin.terminal ? Color.parseColor("#1f9a48") : Color.parseColor(skin.dark ? "#6f7fb8" : "#7f9be8"));
         urlBox.setTextColor(skin.fieldText);
         urlBox.setTypeface(skin.terminal ? skin.font : Typeface.MONOSPACE);
-        urlBox.setTextSize(skin.terminal ? 20 : 14);
+        urlBox.setTextSize(skin.terminal ? 20 : 15);
         urlBox.setBackground(box(skin.field, skin.border));
         urlBox.setPadding(dp(8), 0, dp(8), 0);
         urlBox.setInputType(InputType.TYPE_TEXT_VARIATION_URI);
@@ -284,7 +289,7 @@ public class MainActivity extends Activity {
             go(urlBox.getText().toString());
             return true;
         });
-        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, dp(36), 1f);
+        LinearLayout.LayoutParams ulp = new LinearLayout.LayoutParams(0, dp(42), 1f);
         ulp.setMargins(dp(3), 0, dp(3), 0);
         topBar.addView(urlBox, ulp);
 
@@ -331,7 +336,9 @@ public class MainActivity extends Activity {
         for (WebView t : tabs) {
             t.setVisibility(t == w ? View.VISIBLE : View.GONE);
             if (t == w) t.onResume(); else t.onPause();
+            if (Build.VERSION.SDK_INT >= 23) t.getSettings().setOffscreenPreRaster(t == w);   // draws ahead = smoother scrolling
         }
+        if (w != current) { w.setAlpha(0f); w.animate().alpha(1f).setDuration(160).start(); }
         current = w;
         updateTabCount();
         updateUrlBox();
@@ -446,8 +453,9 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int p) {
                 if (view != current) return;
-                progress.setProgress(p);
-                progress.setVisibility(p >= 100 ? View.INVISIBLE : View.VISIBLE);
+                progress.setProgress(p, true);                 // slides instead of jumping
+                if (p >= 100) progress.animate().alpha(0f).setDuration(250).start();
+                else { progress.animate().cancel(); progress.setAlpha(1f); }
             }
 
             @Override
@@ -481,6 +489,16 @@ public class MainActivity extends Activity {
                 }
                 return true;
             }
+        });
+
+        w.setOnLongClickListener(v -> {
+            WebView.HitTestResult hit = ((WebView) v).getHitTestResult();
+            int type = hit.getType();
+            String link = hit.getExtra();
+            if (link == null || !(type == WebView.HitTestResult.SRC_ANCHOR_TYPE || type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+                    || type == WebView.HitTestResult.IMAGE_TYPE)) return false;   // normal long-press (select text)
+            linkMenu(link, type == WebView.HitTestResult.IMAGE_TYPE);
+            return true;
         });
 
         w.setDownloadListener((url, ua, disposition, mime, length) -> {
@@ -635,6 +653,23 @@ public class MainActivity extends Activity {
             return true;
         });
         m.show();
+    }
+
+    void linkMenu(String link, boolean image) {
+        String[] items = image ? new String[]{"Open picture in new tab", "Copy picture link", "Share"}
+                               : new String[]{"Open in new tab", "Copy link", "Share link"};
+        new AlertDialog.Builder(this).setTitle(link.length() > 80 ? link.substring(0, 80) + "..." : link)
+                .setItems(items, (d, i) -> {
+                    if (i == 0) newTab(link);
+                    else if (i == 1) {
+                        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("link", link));
+                        toast("Link copied");
+                    } else {
+                        Intent share = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link);
+                        startActivity(Intent.createChooser(share, "Share"));
+                    }
+                }).show();
     }
 
     boolean toggle(String key, boolean def, String label) {
