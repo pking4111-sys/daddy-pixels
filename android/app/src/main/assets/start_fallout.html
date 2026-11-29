@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>@font-face{font-family:Silkscreen;src:url(fonts/Silkscreen-Regular.ttf)}@font-face{font-family:Silkscreen;font-weight:700;src:url(fonts/Silkscreen-Bold.ttf)}@font-face{font-family:VT323;src:url(fonts/VT323-Regular.ttf)}</style><title>TERMINAL</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><style>@font-face{font-family:Silkscreen;src:url(fonts/Silkscreen-Regular.ttf)}@font-face{font-family:Silkscreen;font-weight:700;src:url(fonts/Silkscreen-Bold.ttf)}@font-face{font-family:VT323;src:url(fonts/VT323-Regular.ttf)}</style><title>TERMINAL</title>
 
 <style>
 :root{--g:#3cff7a;--d:#1f9a48;--bg:#07140b}
@@ -9,9 +9,9 @@ body{background:radial-gradient(ellipse at center,#0f2a17 0%,#07140b 70%,#020703
   animation:flick 4s infinite}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;
   background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px)}
-body::before{content:"";position:fixed;left:0;right:0;height:120px;pointer-events:none;z-index:2;
+body::before{content:"";position:fixed;left:0;right:0;top:-120px;height:120px;pointer-events:none;z-index:2;will-change:transform;
   background:linear-gradient(180deg,transparent,#3cff7a14,transparent);animation:roll 7s linear infinite}
-@keyframes roll{from{top:-120px}to{top:100%}}
+@keyframes roll{from{transform:translateY(0)}to{transform:translateY(calc(100vh + 120px))}}
 @keyframes flick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.85}94%{opacity:1}}
 .screen{max-width:900px;margin:0 auto;padding:6vh 30px}
 .head{text-align:center;line-height:1.15;margin-bottom:28px;font-size:28px;letter-spacing:1px}
@@ -23,7 +23,22 @@ input{flex:1;background:transparent;border:none;outline:none;color:var(--g);font
 .links a:hover,.links a:focus{background:var(--g);color:var(--bg);text-shadow:none;outline:none}
 .foot{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:var(--d);font-size:20px}
 .cur{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
-</style><style>@media(max-width:600px){body{font-size:20px;overflow:auto}.head{font-size:20px}.screen{padding:4vh 14px}#boot div{white-space:pre-wrap}.prompt{font-size:22px}.foot{font-size:15px}}</style></head><body><div class="screen">
+</style><style>
+/* phones: normal page scrolling, text sized to the screen, footer at the end instead of on top of the links */
+@media (max-width:600px),(max-height:520px){
+  html,body{height:auto;min-height:100%}
+  body{overflow:visible;font-size:clamp(16px,4.6vw,20px);animation:none;background-attachment:fixed}
+  .screen{padding:20px 14px 12px}
+  .head{font-size:clamp(14px,4.4vw,20px);letter-spacing:0;margin-bottom:16px}
+  #boot div{white-space:pre-wrap;word-break:break-word;font-size:clamp(14px,4.2vw,19px)}
+  .prompt{font-size:clamp(18px,5.4vw,22px);margin:18px 0 6px}
+  input{font-size:max(16px,1em);min-width:0}
+  .links{margin-top:14px;gap:2px}
+  .links a{padding:6px 8px;min-height:40px;display:flex;align-items:center;font-size:clamp(18px,5.4vw,22px)}
+  .foot{position:static;margin:26px 0 0;padding:0 10px calc(14px + env(safe-area-inset-bottom));font-size:clamp(12px,3.6vw,15px)}
+}
+@media (prefers-reduced-motion:reduce){body,body::before,.cur{animation:none}}
+</style></head><body><div class="screen">
 <div class="head">DADDY-TEC INDUSTRIES UNIFIED BROWSING SYSTEM<br>COPYRIGHT 2077 DADDY-TEC INDUSTRIES<br>-Terminal 1-</div>
 <div id="boot"></div>
 <form class="prompt" onsubmit="go();return false"><span>&gt; SEARCH:</span><input id="q" spellcheck="false" placeholder="_"></form>
