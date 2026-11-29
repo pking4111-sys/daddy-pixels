@@ -4,6 +4,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--b:#2f5fe0;--pink:#ffd3ea;--hot:#ff6fb5;--yel:#fff4a8;--mint:#d4f59a;--sky:#d3f1ff;--bg:#e8f6ff;--txt:#2f5fe0;--panel:#fff;--soft:#ffffffcc}
+body.dark{--b:#9db4ff;--pink:#3b2752;--hot:#ff6fb5;--yel:#2d2a52;--mint:#1f3b3a;--sky:#1a2747;--bg:#12142a;--txt:#c9d6ff;--panel:#1c1f3a;--soft:#1c1f3acc}
 body.fallout{--b:#3cff7a;--pink:#0d2214;--hot:#1f9a48;--yel:#0d2214;--mint:#0d2214;--sky:#07140b;--bg:#07140b;--txt:#3cff7a;--panel:#07140b;--soft:#0d2214}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -14,6 +15,9 @@ body.fallout{font-family:VT323,Consolas,monospace;font-size:18px;background-imag
 body.fallout::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 2px,transparent 2px 4px)}
 .win{background:var(--panel);border:3px solid var(--b);box-shadow:4px 4px 0 #2f5fe055;margin:10px}
 body.fallout .win{border-width:1px;box-shadow:none}
+body.dark{background-image:linear-gradient(#ffffff10 2px,transparent 2px),linear-gradient(90deg,#ffffff10 2px,transparent 2px)}
+body.dark .win{box-shadow:4px 4px 0 #00000099}
+body.dark .bub{background:#262a4d}
 .bar{height:24px;border-bottom:3px solid var(--b);background:var(--pink);display:flex;align-items:center;gap:6px;padding:0 8px}
 body.fallout .bar{border-bottom-width:1px}
 .bar b{margin-right:auto;font-size:11px}
@@ -220,7 +224,9 @@ const CFG = {url: "https://rlduowlzzupulaqkjxun.supabase.co", key: "sb_publishab
 const CONFIGURED = CFG.url.startsWith("https://") && CFG.key.length > 20;
 const DROP_EVERY = 900, DROP_WINDOW = 300, POOL = 300, SLOTS = 3;
 const WEB = "1" === "1";   // the phone/website version has its own skin switch
-if (WEB) { let sk = "pixels"; try { sk = localStorage.getItem("dp_skin") || "pixels"; } catch (e) {} document.body.className = sk; }
+const QS = new URLSearchParams(location.search), BG = QS.get("bg") === "1";   // bg=1: the browser's hidden alert checker
+if (WEB) { let sk = QS.get("skin"); try { sk = sk || localStorage.getItem("dp_skin"); } catch (e) {} if (!/^(pixels|dark|fallout)$/.test(sk || "")) sk = "pixels"; document.body.className = sk; }
+const NEXT_SKIN = {pixels: "dark", dark: "fallout", fallout: "pixels"}[document.body.className];
 const FALLOUT = document.body.classList.contains("fallout");
 
 // ------------------------------------------------------------------ dice rolls
@@ -872,7 +878,7 @@ const cardLabel = c => c.stars === 6 ? "✦ SECRET CAT ✦" : `${c.stars}★${c.
 function shell(inner) {
   const demo = S.api && S.api.demo;
   return `<div class="top"><span class="me">${FALLOUT ? "&gt; USER: " : "♥ "}${esc(S.user.username)}${demo ? " (demo)" : ""}</span>
-      ${WEB ? `<button class="alt" id="skinbtn" title="switch skin">${FALLOUT ? "♥" : "☢"}</button>` : ""}${demo ? '<button class="alt" id="dropnow">DROP NOW</button>' : ""}<button class="alt" id="sndbtn" title="cat sounds on/off">${SOUND ? "🔊" : "🔇"}</button><button class="alt" id="logout">LOG OUT</button></div>
+      ${WEB ? `<button class="alt" id="skinbtn" title="switch skin">${{pixels: "♥", dark: "🌙", fallout: "☢"}[NEXT_SKIN]}</button>` : ""}${demo ? '<button class="alt" id="dropnow">DROP NOW</button>' : ""}<button class="alt" id="sndbtn" title="cat sounds on/off">${SOUND ? "🔊" : "🔇"}</button><button class="alt" id="logout">LOG OUT</button></div>
     ${raidBanner()}<div class="tabs">${["drop", "cards", "adv", "trade", "friends", "top"].map(t => `<button data-tab="${t}" class="${S.tab === t ? "on" : ""}">${{drop: "DROP", cards: "CARDS", adv: "⚔ AFK", trade: "TRADE", friends: "FRIENDS", top: "TOP"}[t]}<span class="badge" id="b-${t}"></span></button>`).join("")}</div>
     <div class="win"><div class="bar"><b>${{drop: "CARD_DROP.EXE", cards: "COLLECTION.EXE", adv: "ADVENTURE.EXE", trade: "TRADE.EXE", friends: S.chatWith ? "CHAT.EXE" : "FRIENDS.EXE", top: "LEADERBOARD.EXE"}[S.tab]}</b><span class="dot"></span><span class="dot"></span></div><div class="pad" id="view">${inner}</div></div>`;
 }
@@ -881,7 +887,7 @@ function bindShell() {
   paintBadges();
   $("sndbtn").onclick = () => { SOUND = !SOUND; try { localStorage.setItem("dp_sound", SOUND ? "1" : "0"); } catch (e) {} $("sndbtn").textContent = SOUND ? "🔊" : "🔇"; sparkle(); };
   $("logout").onclick = async () => { await S.api.signOut(); S.user = null; render(true); };
-  if ($("skinbtn")) $("skinbtn").onclick = () => { try { localStorage.setItem("dp_skin", FALLOUT ? "pixels" : "fallout"); } catch (e) {} location.reload(); };
+  if ($("skinbtn")) $("skinbtn").onclick = () => { try { localStorage.setItem("dp_skin", NEXT_SKIN); } catch (e) {} const u = new URL(location.href); u.searchParams.set("skin", NEXT_SKIN); location.replace(u.toString()); };
   if ($("dropnow")) $("dropnow").onclick = async () => { S.api.dropNow(); S.offset = (await S.api.serverNow()) - Date.now() / 1000; refreshDrop(); };
 }
 
@@ -1505,6 +1511,43 @@ setInterval(() => {
 window.addEventListener("load", () => {
   if (CONFIGURED && window.supabase) S.api = new SupaAPI();
   else if (CONFIGURED) { $("app").innerHTML = `<div class="win"><div class="pad"><h1>OOPS x_x</h1><p class="small">couldn't load the game. are you online?</p></div></div>`; return; }
-  start();
+  if (BG) bgStart(); else start();
 });
+
+// ---- bg=1: the browser keeps this page hidden and shows pop-ups for trades, messages and raid bosses
+function bgAlert(title, msg) {
+  console.log("DPALERT " + JSON.stringify({title, msg}));
+  try { if (window.DPAndroid) window.DPAndroid.alert(title, msg); } catch (e) {}
+}
+function bgStart() {
+  document.body.innerHTML = "";
+  let last = null;
+  const tick = async () => {
+    if (!S.api) return;
+    const me = await S.api.session().catch(() => null);
+    if (!me) { last = null; return; }
+    const so = await S.api.social().catch(() => null);
+    if (so) {
+      const fr = {}, friends = so.friends || [], waiting = so.trades_waiting || 0;
+      for (const f of friends) fr[f.id] = f;
+      if (last) {
+        if (waiting > last.waiting) bgAlert("🔁 NEW TRADE OFFER", "someone wants to trade cards with you!");
+        for (const f of friends) {
+          const o = last.fr[f.id] || {};
+          if ((f.unread || 0) > (o.unread || 0)) bgAlert("💬 NEW MESSAGE", f.username + " sent you a message");
+          if (f.state === "incoming" && o.state !== "incoming") bgAlert("👋 FRIEND REQUEST", f.username + " wants to be friends");
+        }
+      } else {
+        const unread = friends.reduce((n, f) => n + (f.unread || 0), 0);
+        if (waiting) bgAlert("🔁 TRADE OFFERS", `you have ${waiting} trade offer${waiting > 1 ? "s" : ""} waiting`);
+        if (unread) bgAlert("💬 MESSAGES", `you have ${unread} unread message${unread > 1 ? "s" : ""}`);
+      }
+      last = {waiting, fr};
+    }
+    const s = raidSeason(), once = (k, t, m) => { try { if (localStorage.getItem(k)) return; localStorage.setItem(k, "1"); } catch (e) { return; } bgAlert(t, m); };
+    if (s.next < 24 * 3600) once("dp_bgraidwarn_" + (s.n + 1), "⚠ RAID BOSS SOON", `${s.nextName} arrives in ${fmtT(s.next)} - get your raid team ready!`);
+    if (s.since < 24 * 3600) once("dp_bgraidnew_" + s.n, "🐉 NEW RAID BOSS", `${s.name} has arrived! fight it in AFK → RAIDS`);
+  };
+  setTimeout(tick, 4000); setInterval(tick, 60000);
+}
 </script></body></html>
