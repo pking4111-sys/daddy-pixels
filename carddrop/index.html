@@ -1387,6 +1387,7 @@ setInterval(async () => {   // keep the adventure fresh while you watch it
 
 async function render(full) {
   const app = $("app");
+  if (S.gate) { app.innerHTML = gateView(); return; }
   if (!S.api) { app.innerHTML = setupView(); return; }
   if (!S.user) { app.innerHTML = authView(); bindAuth(); return; }
   if (S.tab === "drop") { app.innerHTML = shell(dropView()); bindShell(); bindDrop(); }
@@ -1416,7 +1417,35 @@ async function afterLogin() {
   await refreshDrop(); render(true);
   checkAnnouncements();
 }
+// ------------------------------------------------------------------ update gate
+// The Daddy Pixels app tells us its version (?v=1.0.9). Old versions must update before playing.
+// (Normal web browsers aren't the app, so they can always play.)
+const APP_V = new URLSearchParams(location.search).get("v");
+const IN_APP = !!APP_V || /QtWebEngine|; wv\)/.test(navigator.userAgent);
+const verLess = (a, b) => { const x = a.split(".").map(n => parseInt(n) || 0), y = b.split(".").map(n => parseInt(n) || 0);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
+async function updateGate() {
+  if (!IN_APP) return null;
+  try {
+    const j = await fetch("https://api.github.com/repos/pking4111-sys/daddy-pixels/releases/latest").then(r => r.json());
+    const latest = String(j.tag_name || "").replace(/^v/i, "");
+    if (latest && (!APP_V || verLess(APP_V, latest))) return {latest, notes: String(j.body || "").slice(0, 1500)};
+  } catch (e) {}
+  return null;   // can't check right now - let them play
+}
+function gateView() {
+  const g = S.gate, android = /; wv\)/.test(navigator.userAgent);
+  return `<div class="win"><div class="bar"><b>UPDATE.EXE</b><span class="dot"></span><span class="dot"></span></div><div class="pad">
+    <h1>UPDATE NEEDED</h1><div class="sub">Daddy Pixels v${esc(g.latest)} is out!</div>
+    <p class="small">🃏 Card Drop is switched off until you update${APP_V ? ` (you have v${esc(APP_V)})` : ""}.<br>
+    ${android ? "open the ≡ menu → <b>Check for updates</b>, download it and install." : "open the ≡ menu → <b>updater</b>, update, then restart."}</p>
+    ${g.notes ? `<div class="sec">UPDATE LOG</div><div class="small" style="text-align:left;white-space:pre-wrap">${esc(g.notes)}</div>` : ""}
+    <button class="wide" onclick="location.reload()">I UPDATED - TRY AGAIN</button></div></div>`;
+}
+
 async function start() {
+  S.gate = await updateGate();
+  if (S.gate) { render(); return; }
   try { S.user = await S.api.session(); } catch (e) { S.user = null; }
   if (S.user) await afterLogin(); else render(true);
 }
