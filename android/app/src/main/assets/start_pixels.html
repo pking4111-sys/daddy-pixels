@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>@font-face{font-family:Silkscreen;src:url(fonts/Silkscreen-Regular.ttf)}@font-face{font-family:Silkscreen;font-weight:700;src:url(fonts/Silkscreen-Bold.ttf)}@font-face{font-family:VT323;src:url(fonts/VT323-Regular.ttf)}</style><title>NEW TAB</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><style>@font-face{font-family:Silkscreen;src:url(fonts/Silkscreen-Regular.ttf)}@font-face{font-family:Silkscreen;font-weight:700;src:url(fonts/Silkscreen-Bold.ttf)}@font-face{font-family:VT323;src:url(fonts/VT323-Regular.ttf)}</style><title>NEW TAB</title><script>if(/[?&]dark=1/.test(location.search))document.documentElement.className='dark'</script>
 
 <style>
 :root{--b:#2f5fe0;--pink:#ffd3ea;--hot:#ff6fb5;--yel:#fff4a8;--mint:#d4f59a;--sky:#d3f1ff}
@@ -41,7 +41,13 @@ button:active{transform:translate(3px,3px);box-shadow:none}
 @keyframes blink{50%{opacity:.15}}
 .face{font-size:30px;margin:6px 0}
 #clock{font-family:VT323,monospace;font-size:34px}
-</style><style>@media(max-width:600px){.deco,.spark{display:none}h1{font-size:30px}.sub{font-size:20px}body{overflow:auto;align-items:flex-start;padding-top:8vh}
+html.dark{--b:#9db4ff;--pink:#3b2752;--hot:#ff6fb5;--yel:#2d2a52;--mint:#1f3b3a;--sky:#1a2747}
+html.dark body{background-color:#12142a;background-image:linear-gradient(#ffffff10 2px,transparent 2px),
+  linear-gradient(90deg,#ffffff10 2px,transparent 2px),linear-gradient(180deg,#151a3a 0%,#1d1838 55%,#2a1630 100%)}
+html.dark .win{background:#1c1f3a;box-shadow:6px 6px 0 #00000099}
+html.dark .btn,html.dark .load,html.dark input:focus,html.dark .tile .bar{background:#1c1f3a}
+html.dark [style*="background:#fff"]{background:#1c1f3a!important}
+html.dark .tile:hover{box-shadow:8px 8px 0 #00000099}</style><style>@media(max-width:600px){.deco,.spark{display:none}h1{font-size:30px}.sub{font-size:20px}body{overflow:auto;align-items:flex-start;padding-top:8vh}
 #main{width:92vw}.tile{width:calc(50% - 8px)}input{font-size:22px;min-width:0}button{padding:0 10px}}</style></head><body>
 
 <div class="win deco" style="left:4%;top:7%;width:200px;background:var(--yel)">
