@@ -45,7 +45,36 @@ body.fallout .tabs button.on{background:var(--txt);color:#07140b}
 .err{color:#e23b3b;font-family:VT323,monospace;font-size:18px;min-height:20px}
 .timer{font-family:VT323,monospace;font-size:44px;text-align:center;line-height:1}
 .small{font-family:VT323,monospace;font-size:17px;text-align:center}
-.row3{display:flex;gap:7px;justify-content:center;margin-top:10px}
+.row3{display:flex;flex-wrap:wrap;gap:10px 7px;justify-content:center;margin-top:10px}
+/* ---- drop animations */
+.row3.fresh>div{animation:dropin .6s cubic-bezier(.2,1.5,.4,1) both}
+.row3.fresh>div:nth-child(2){animation-delay:.14s}.row3.fresh>div:nth-child(3){animation-delay:.28s}.row3.fresh>div:nth-child(4){animation-delay:.42s}.row3.fresh>div:nth-child(5){animation-delay:.56s}
+@keyframes dropin{0%{transform:translateY(-140px) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
+.row3>div.good{position:relative;isolation:isolate}
+.row3>div.good::before{content:"";position:absolute;left:50%;width:190%;height:125%;top:-12%;transform:translateX(-50%);z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,#ffe96a,#ffe96acc 45%,#ff6fb566 70%,transparent);animation:beam 1.6s ease-in-out infinite}
+.row3>div.good .card{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 10px 3px #ffe96a,0 0 22px 6px #ff6fb577}50%{box-shadow:0 0 4px 1px #ffe96a,0 0 10px 2px #ff6fb544}}
+.row3>div.g5::before{background:radial-gradient(closest-side,#fff7b0ee,#ffb800aa 45%,#ff6fb544 70%,transparent)}
+.row3>div.gs::before{background:radial-gradient(closest-side,#fff,#ff4f9acc 40%,#a05cff66 70%,transparent);animation:beam 1.6s ease-in-out infinite,rainbow 1.6s steps(8) infinite}
+@keyframes beam{50%{opacity:.45;transform:translateX(-50%) scale(.9)}}
+.row3.fresh>div.good{animation:dropin .6s cubic-bezier(.2,1.5,.4,1) both,thud .35s .75s 2}
+@keyframes thud{50%{transform:translateY(-6px) scale(1.04)}}
+.shake{animation:shake .4s steps(6) 1}@keyframes shake{25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-3px)}}
+.reveal{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0b0d22e6;overflow:hidden;animation:fadein .25s both}
+@keyframes fadein{from{opacity:0}}
+.reveal .rays{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;pointer-events:none;
+  background:repeating-conic-gradient(#ffe96a33 0 8deg,transparent 8deg 20deg);animation:turn 9s linear infinite}
+.reveal.gs .rays{background:repeating-conic-gradient(#ff4f9a44 0 8deg,#a05cff22 8deg 14deg,transparent 14deg 20deg)}
+@keyframes turn{to{transform:rotate(360deg)}}
+.reveal .card{transform:scale(1.55);animation:popflip .9s cubic-bezier(.2,1.4,.4,1) both;z-index:2}
+@keyframes popflip{0%{transform:scale(.2) rotateY(540deg);opacity:0}60%{opacity:1}100%{transform:scale(1.55) rotateY(0)}}
+.reveal h2{position:relative;z-index:2;margin:70px 0 0;color:#ffe96a;font-size:18px;text-shadow:3px 3px 0 #ff4f9a;animation:pulse .6s steps(2) infinite}
+.reveal .small{position:relative;z-index:2;color:#fff}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.reveal i.cf{position:absolute;top:-20px;width:8px;height:8px;z-index:3;pointer-events:none;animation:conf linear forwards}
+@keyframes conf{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){.row3.fresh>div,.reveal .rays,.reveal .card,.reveal h2,.row3>div.good::before{animation:none!important}.reveal .card{transform:scale(1.4)}}
 .card{width:116px;height:214px;display:flex;flex-direction:column;padding:4px;border:3px solid var(--b);position:relative;cursor:default;
   background:linear-gradient(160deg,var(--f1),var(--f2) 45%,var(--f1) 55%,var(--f2));box-shadow:inset 0 0 0 2px #ffffff99}
 .card.s1{--f1:#eef2f8;--f2:#b8c3d4}.card.s2{--f1:#e6fad2;--f2:#93cf6b}.card.s3{--f1:#dcefff;--f2:#6fa8ff}
@@ -177,8 +206,8 @@ body.fallout .ixname{font-size:13px}
 /* phones */
 @media (max-width:420px){
   .win{margin:8px 4px}.pad{padding:8px}.top,.tabs{margin-left:4px;margin-right:4px}
-  .row3{gap:4px}.row3 .card,.grab{width:calc((100vw - 48px) / 3)}
-  .row3 .card{height:calc((100vw - 48px) / 3 * 1.85)}
+  .row3{gap:8px 4px}.row3 .card,.grab{width:calc((100vw - 64px) / 3)}
+  .row3 .card{height:calc((100vw - 64px) / 3 * 1.85)}
   .row3 .card .plate{font-size:7px}.row3 .card .plate.sr{font-size:11px}
   .tabs button{font-size:8px;padding:6px 0}h1{font-size:18px}.timer{font-size:38px}
   .modal .card{transform:scale(1.55)}
@@ -222,7 +251,8 @@ body.fallout .bub{background:#0d2214;border-width:1px}body.fallout .bub.me{backg
 "use strict";
 const CFG = {url: "https://rlduowlzzupulaqkjxun.supabase.co", key: "sb_publishable_dqn8aktefWrMmzRo-y5byA_Pj5AhTzS"};
 const CONFIGURED = CFG.url.startsWith("https://") && CFG.key.length > 20;
-const DROP_EVERY = 900, DROP_WINDOW = 300, POOL = 300, SLOTS = 3;
+const DROP_EVERY = 900, DROP_WINDOW = 300, POOL = 300, DUCK_BASE = 400, DUCKS = 24;
+const isCat = k => k >= POOL && k < DUCK_BASE, isDuck = k => k >= DUCK_BASE;
 const WEB = "1" === "1";   // the phone/website version has its own skin switch
 const QS = new URLSearchParams(location.search), BG = QS.get("bg") === "1";   // bg=1: the browser's hidden alert checker
 if (WEB) { let sk = QS.get("skin"); try { sk = sk || localStorage.getItem("dp_skin"); } catch (e) {} if (!/^(pixels|dark|fallout)$/.test(sk || "")) sk = "pixels"; document.body.className = sk; }
@@ -237,13 +267,16 @@ function cardRoll(drop, slot) {
   return (x * 2654435761n) % M;
 }
 function cardFor(drop, slot) {
-  const roll = cardRoll(drop, slot);
-  const cid = Number(roll % BigInt(POOL));
+  const k = slot < 3 ? slot : slot + 20;   // slots 4 and 5 (when there are 8+ players) get their own dice
+  const roll = cardRoll(drop, k);
+  let cid = Number(roll % BigInt(POOL));
   const r = Number((roll / 300n) % 1000n), f = Number((roll / 300000n) % 1000n);
   const stars = r < 15 ? 5 : r < 80 ? 4 : r < 220 ? 3 : r < 500 ? 2 : 1;
   const finish = f < 25 ? "full" : f < 150 ? "holo" : "normal";
   // SECRET CAT: the rarest drop (0.2% per card). A second dice roll - also in claim_card() on the server.
-  const roll2 = cardRoll(drop, slot + 3);
+  const roll3 = cardRoll(drop, k + 40);     // DUCKS: 15% of cards
+  if (roll3 % 100n < 15n) cid = DUCK_BASE + Number((roll3 / 100n) % BigInt(DUCKS));
+  const roll2 = cardRoll(drop, k + 3);
   if (roll2 % 1000n < 2n) return {cid: POOL + Number((roll2 / 1000n) % 3n), stars: 6, finish: "full"};
   return {cid, stars, finish};
 }
@@ -274,7 +307,53 @@ const CATS = [{name: "COSMO the Star Cat", series: SECRET_SERIES}, {name: "SUNNY
 const charCache = {};
 const OUTFIT_STYLES = ["sailor", "blazer", "hoodie", "jacket", "dress", "armor"];
 const ACCENT = ["#e23b3b", "#ffd23f", "#ff6fb5", "#2f5fe0", "#3cbf6a", "#8f5bff", "#18b6c9", "#ff8c42"];
+// ------------------------------------------------------------------ DUCKS (the Quack Squad)
+const DUCK_SERIES = "🦆 QUACK SQUAD";
+const DUCK_NAMES = ["Captain Quacks", "Sir Waddlesworth", "Puddles", "Duckie Daddy", "Mallory Mallard", "Bill Byte", "Pixel Quack", "Nugget",
+  "Drizzle", "Turbo Quack", "Lady Featherly", "Splash", "Mochi", "Quackstar", "Pond Prince", "Detective Duckworth", "Sunny Bill",
+  "Glitch Duck", "Bubbles", "Breadcrumb", "Professor Paddle", "Rubber Ricky", "Lily Pad", "King Quackington"];
+const DUCK_BODY = ["#ffe14d", "#fff6d6", "#f4f4f4", "#b07a45", "#7fd0ff", "#ff9fcf", "#3fae5a", "#b38cff", "#2b2b48", "#ffb347"];
+function duckInfo(k) {
+  if (charCache[k]) return charCache[k];
+  const i = k - DUCK_BASE, r = rng(i * 7717 + 99);
+  const body = DUCK_BODY[i % DUCK_BODY.length];
+  return (charCache[k] = {name: DUCK_NAMES[i] || "Duck " + (i + 1), series: DUCK_SERIES,
+    look: {duck: true, body, lite: shade(body, 34), dark: shade(body, -46), bill: pick(r, ["#ff9f1c", "#ffb000", "#ff7a00"]),
+      acc: [7, 1, 0, 2, 3, 6, 4, 9, 8, 7, 3, 0, 5, 7, 2, 4, 1, 6, 3, 9, 5, 0, 8, 2][i % 24], hat: pick(r, ACCENT),
+      eye: Math.floor(r() * 3), blush: r() < .7, theme: i % 6}});
+}
+// a chubby pixel duck, sitting, looking left
+function drawDuck(c, L, H, oy) {
+  const px = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), w, h); };
+  const oval = (cx, cy, rx, ry, col) => { for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y / ry) ** 2)); px(cx - w, cy + y, w * 2, 1, col); } };
+  const B = H - 3;
+  px(22, B - 5, 9, 4, L.bill); px(35, B - 5, 9, 4, L.bill);                 // feet
+  oval(34, B - 19, 21, 14, L.body);                                          // body
+  for (let i = 0; i < 6; i++) px(52 + i, B - 32 + i, 4, 3, L.body);         // tail
+  oval(30, B - 15, 13, 8, L.lite);                                           // belly
+  oval(41, B - 22, 10, 6, L.dark); oval(42, B - 23, 8, 4, L.body);           // wing
+  oval(26, B - 44, 13, 13, L.body); oval(24, B - 47, 7, 6, L.lite);         // head
+  px(3, B - 45, 13, 5, L.bill); px(5, B - 40, 11, 3, shade(L.bill, -40));   // bill
+  const ink = L.body === "#2b2b48" ? "#ffe96a" : "#2a2140";                // dark ducks get bright eyes
+  if (L.eye === 1) { px(19, B - 49, 5, 2, ink); px(18, B - 50, 2, 1, ink); px(23, B - 50, 2, 1, ink); }   // happy eye ^
+  else { px(19, B - 51, 4, 5, ink); px(20, B - 50, 2, 2, "#ffffff"); if (L.eye === 2) px(18, B - 53, 6, 1, ink); }
+  if (L.blush) px(24, B - 42, 4, 2, "#ff8fb8");
+  const top = B - 57, hat = L.hat;
+  switch (L.acc) {
+    case 1: px(14, top + 1, 24, 6, hat); px(6, top + 5, 12, 2, hat); px(24, top - 1, 4, 2, shade(hat, 40)); break;          // cap
+    case 2: px(17, top - 1, 18, 6, "#ffd23f"); for (const x of [17, 24, 31]) px(x, top - 5, 4, 4, "#ffd23f"); px(24, top + 1, 4, 3, "#e23b3b"); break; // crown
+    case 3: px(30, top + 1, 6, 5, hat); px(38, top + 1, 6, 5, hat); px(36, top + 2, 2, 3, shade(hat, -40)); break;          // bow
+    case 4: px(13, B - 52, 22, 2, "#2a2140"); px(14, B - 51, 8, 5, "#2a2140"); px(24, B - 51, 8, 5, "#2a2140"); px(15, B - 50, 3, 1, "#7fd0ff"); break; // shades
+    case 5: px(16, top - 10, 20, 12, "#2a2140"); px(12, top + 1, 28, 3, "#2a2140"); px(16, top - 1, 20, 2, hat); break;     // top hat
+    case 6: px(15, top + 2, 22, 3, "#2a2140"); px(12, B - 50, 5, 9, hat); px(36, B - 50, 5, 9, hat); break;               // headphones
+    case 7: oval(26, B - 50, 15, 10, hat); px(11, B - 52, 22, 5, "#bfe8ff"); px(12, B - 51, 6, 2, "#ffffff"); px(28, top - 2, 4, 6, "#ffffff"); break; // racing helmet
+    case 8: px(34, top + 1, 7, 7, "#ff6fb5"); px(36, top + 3, 3, 3, "#ffd23f"); px(37, top + 8, 1, 4, "#3cbf6a"); break;    // flower
+    case 9: px(16, B - 33, 24, 5, hat); px(32, B - 29, 5, 9, hat); px(33, B - 22, 4, 2, shade(hat, -40)); break;             // scarf
+  }
+}
+function drawFigure(c, k, H, oy) { const L = charInfo(k).look; if (L.duck) drawDuck(c, L, H, oy); else drawCharacter(c, L, H, oy); }
 function charInfo(k) {
+  if (k >= DUCK_BASE) return duckInfo(k);
   if (k >= POOL) return CATS[k - POOL] || CATS[0];
   if (charCache[k]) return charCache[k];
   const r = rng(k * 9973 + 17);
@@ -420,7 +499,7 @@ function makePortrait(k, stars, full) {
   drawBackground(bc, W, H, k, stars, L.theme);
   const ch = document.createElement("canvas"); ch.width = W; ch.height = H;
   const cc = ch.getContext("2d");
-  drawCharacter(cc, L, H, oy);
+  drawFigure(cc, k, H, oy);
   // pixel outline: any empty pixel touching the character turns dark
   const img = cc.getImageData(0, 0, W, H), d = img.data, a = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : d[(y * W + x) * 4 + 3];
   const edge = [];
@@ -583,6 +662,37 @@ function meow(v = 0) {
   g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.3, s + .07); g.gain.exponentialRampToValueAtTime(.0001, s + .66);
   o.connect(f); f.connect(g); g.connect(a.destination); o.start(s); lfo.start(s); o.stop(s + .7); lfo.stop(s + .7);
 }
+// good cards: 4★+, holo, full art or a secret cat
+function goodClass(stars, finish) {
+  if (stars === 6) return "good gs";
+  if (stars >= 5) return "good g5";
+  return stars >= 4 || finish === "holo" || finish === "full" ? "good" : "";
+}
+function rareChime(stars) {
+  const n = stars >= 5 ? [784, 988, 1175, 1568, 1976] : [659, 880, 1175];
+  n.forEach((f, i) => tone("square", f, i * .09, .18, .05)); setTimeout(sparkle, n.length * 90);
+}
+function bigReveal(r) {
+  const cls = goodClass(r.stars, r.finish), el = document.createElement("div");
+  el.className = "reveal " + cls;
+  const title = r.stars === 6 ? "✦ SECRET CAT! ✦" : r.stars >= 5 ? "★★★★★ LEGENDARY!" : r.finish === "full" ? "FULL ART!" : r.finish === "holo" ? "HOLO!" : "★★★★ RARE!";
+  el.innerHTML = `<div class="rays"></div>${cardHTML(r.character_id, r.stars, r.finish, r.print_no, "")}
+    <h2>${title}</h2><div class="small">${esc(charInfo(r.character_id).name)} · #${r.print_no} · tap to close</div>`;
+  const cols = ["#ffe96a", "#ff6fb5", "#7ad7ff", "#9dff9a", "#ffffff", "#a05cff"];
+  const many = r.stars === 6 ? 60 : r.stars >= 5 ? 45 : 28;
+  for (let i = 0; i < many; i++) {
+    const c = document.createElement("i"); c.className = "cf";
+    c.style.left = Math.random() * 100 + "vw"; c.style.background = cols[i % cols.length];
+    c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+    c.style.animationDuration = (1.6 + Math.random() * 1.8) + "s"; c.style.animationDelay = (.35 + Math.random() * .8) + "s";
+    el.appendChild(c);
+  }
+  document.body.appendChild(el); paintCards(el);
+  if (r.stars === 6) fanfare(r.character_id - POOL); else rareChime(r.stars);
+  if (navigator.vibrate) try { navigator.vibrate(r.stars >= 5 ? [60, 40, 120] : 50); } catch (e) {}
+  const close = () => el.remove();
+  el.onclick = close; setTimeout(close, 6000);
+}
 function sparkle() { [1047, 1319, 1568, 2093, 2637].forEach((f, i) => tone("triangle", f, i * .07, .3, .12)); }
 function fanfare(v = 0) {
   [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone("square", f, i * .11, i === 6 ? .7 : .15, .06));
@@ -596,11 +706,11 @@ document.addEventListener("click", e => {
 // dark "who's that?" silhouette for cards you haven't found yet
 const silCache = {};
 function drawSilhouette(cv, k) {
-  if (k >= POOL) return catSilhouette(cv, k);
+  if (isCat(k)) return catSilhouette(cv, k);
   if (!silCache[k]) {
     const W = 64, H = 84, ch = document.createElement("canvas"); ch.width = W; ch.height = H;
     const c = ch.getContext("2d");
-    drawCharacter(c, charInfo(k).look, H, 0);
+    drawFigure(c, k, H, 0);
     c.globalCompositeOperation = "source-in"; c.fillStyle = FALLOUT ? "#1f9a48" : "#5a6fb8"; c.fillRect(0, 0, W, H);
     const out = document.createElement("canvas"); out.width = W; out.height = H;
     const o = out.getContext("2d");
@@ -854,7 +964,7 @@ class DemoAPI {
 }
 
 // ------------------------------------------------------------------ app
-const S = {cardsMode: "mine", ixSeries: "all", ixLimit: 60, bigPulls: [], annSeen: null, annQueue: [], annShowing: false, social: {friends: [], trades_waiting: 0}, trades: [], players: [], tr: {target: null, theirs: [], give: [], get: []},
+const S = {slots: 3, slotsDrop: -1, cardsMode: "mine", ixSeries: "all", ixLimit: 60, bigPulls: [], annSeen: null, annQueue: [], annShowing: false, social: {friends: [], trades_waiting: 0}, trades: [], players: [], tr: {target: null, theirs: [], give: [], get: []},
   chatWith: null, chat: [], removeArm: null, api: null, user: null, tab: "drop", offset: 0, claims: [], lastDrop: -1, mine: [], board: [], sort: "new", busy: false};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch]));
@@ -863,7 +973,7 @@ const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + "
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); }
 
 function cardHTML(cid, stars, finish, print, extra = "") {
-  const ch = charInfo(cid), code = String(cid).padStart(4, "0") + "·" + (print || "?"), sec = cid >= POOL;
+  const ch = charInfo(cid), code = String(cid).padStart(4, "0") + "·" + (print || "?"), sec = isCat(cid);
   const tag = sec ? "✦ SECRET ✦" : finish === "holo" ? "HOLO" : finish === "full" ? "FULL ART" : "";
   return `<div class="card s${stars} ${finish}${sec ? " secret" : ""}" data-cid="${cid}" data-s="${stars}" data-f="${finish}" data-p="${print || ""}">
     <div class="plate">${esc(ch.name)}</div>
@@ -872,7 +982,7 @@ function cardHTML(cid, stars, finish, print, extra = "") {
     <div class="foot"><span class="stars">${sec ? "✦✦✦✦✦✦" : "★".repeat(stars) + "☆".repeat(Math.max(0, 5 - stars))}</span><span class="code">${code}</span></div>
     ${tag ? `<span class="tag">${tag}</span>` : ""}${extra}</div>`;
 }
-function paintCards(root = document) { root.querySelectorAll("canvas[data-cid]").forEach(cv => cv.dataset.sil ? drawSilhouette(cv, +cv.dataset.cid) : +cv.dataset.cid >= POOL ? startCat(cv, +cv.dataset.cid) : drawPortrait(cv, +cv.dataset.cid, +cv.dataset.s, cv.dataset.f === "full")); }
+function paintCards(root = document) { root.querySelectorAll("canvas[data-cid]").forEach(cv => cv.dataset.sil ? drawSilhouette(cv, +cv.dataset.cid) : isCat(+cv.dataset.cid) ? startCat(cv, +cv.dataset.cid) : drawPortrait(cv, +cv.dataset.cid, +cv.dataset.s, cv.dataset.f === "full")); }
 const cardLabel = c => c.stars === 6 ? "✦ SECRET CAT ✦" : `${c.stars}★${c.finish === "holo" ? " HOLO" : c.finish === "full" ? " FULL ART" : ""}`;
 
 function shell(inner) {
@@ -896,30 +1006,37 @@ function dropView() {
   const myClaim = S.claims.find(c => c.claimed_by === S.user.id);
   let h = active
     ? `<h1 class="flash">CARDS DROPPED!</h1><div class="small">grab one before they're gone</div><div class="timer" id="tm">${mmss(DROP_WINDOW - phase)}</div>`
-    : `<h1>NEXT DROP</h1><div class="timer" id="tm">${mmss(DROP_EVERY - phase)}</div><div class="small">3 cards drop every 15 minutes</div>`;
-  h += `<div class="row3">`;
-  for (let s = 0; s < SLOTS; s++) {
+    : `<h1>NEXT DROP</h1><div class="timer" id="tm">${mmss(DROP_EVERY - phase)}</div><div class="small">${S.slots} cards drop every 15 minutes${S.slots < 5 ? " (5 when 8+ players join!)" : ""}</div>`;
+  const fresh = active && S.animDrop !== d; if (active) S.animDrop = d;
+  h += `<div class="row3${fresh ? " fresh" : ""}">`;
+  for (let s = 0; s < S.slots; s++) {
     const {cid, stars, finish} = cardFor(d, s), c = S.claims.find(x => x.slot === s);
     const over = c ? `<div class="over ${c.claimed_by === S.user.id ? "mine" : ""}">${c.claimed_by === S.user.id ? "YOU GOT IT!" : "CLAIMED BY"}<br>${esc(c.username)}<br>#${c.print_no}</div>`
                    : (!active ? `<div class="over">EXPIRED</div>` : "");
-    h += `<div>${cardHTML(cid, stars, finish, c ? c.print_no : "", over)}
+    h += `<div class="${goodClass(stars, finish)}">${cardHTML(cid, stars, finish, c ? c.print_no : "", over)}
       ${active ? `<button class="grab" data-slot="${s}" ${c || myClaim || S.busy ? "disabled" : ""}>${c ? "GONE" : "GRAB!"}</button>` : ""}</div>`;
   }
-  h += `</div><div class="rates">★ 50% · ★★ 28% · ★★★ 14% · ★★★★ 6.5% · ★★★★★ 1.5%<br>holo 12.5% · full art 2.5% · <b>✦ secret cat 0.2%</b> · one card each · first click wins</div>`;
+  h += `</div><div class="rates">★ 50% · ★★ 28% · ★★★ 14% · ★★★★ 6.5% · ★★★★★ 1.5%<br>holo 12.5% · full art 2.5% · 🦆 duck 15% · <b>✦ secret cat 0.2%</b> · one card each · first click wins</div>`;
   return h;
 }
 function bindDrop() {
   document.querySelectorAll("button.grab").forEach(b => b.onclick = async () => {
     S.busy = true; render();
-    try { const r = await S.api.claim(+b.dataset.slot); setTimeout(checkAnnouncements, 800); toast(`YOU GOT ${charInfo(r.character_id).name.toUpperCase()}! (${cardLabel(r)} #${r.print_no})`); if (r.stars === 6) fanfare(r.character_id - POOL); }
+    try { const r = await S.api.claim(+b.dataset.slot); setTimeout(checkAnnouncements, 800); toast(`YOU GOT ${charInfo(r.character_id).name.toUpperCase()}! (${cardLabel(r)} #${r.print_no})`); if (goodClass(r.stars, r.finish)) bigReveal(r); else if (r.stars === 6) fanfare(r.character_id - POOL); }
     catch (e) { toast(e.message.toUpperCase()); }
     S.busy = false; await refreshDrop();
   });
 }
 async function refreshDrop() {
   const d = Math.floor(now() / DROP_EVERY);
+  if (d !== S.slotsDrop) { try { S.slots = (await S.api.rpc("drop_slots")) === 5 ? 5 : 3; S.slotsDrop = d; } catch (e) {} }
   try { S.claims = await S.api.dropClaims(d); } catch (e) {}
-  if (d !== S.lastDrop && S.lastDrop !== -1 && [0, 1, 2].some(s => cardFor(d, s).stars === 6)) { sparkle(); toast("✦ A SECRET CAT HAS APPEARED! ✦"); }
+  if (d !== S.lastDrop && S.lastDrop !== -1) {
+    const best = Array.from({length: S.slots}, (_, s) => cardFor(d, s)).reduce((a, c) => (c.stars * 4 + (c.finish === "full" ? 3 : c.finish === "holo" ? 2 : 0)) > (a.stars * 4 + (a.finish === "full" ? 3 : a.finish === "holo" ? 2 : 0)) ? c : a);
+    if (best.stars === 6) { sparkle(); toast("✦ A SECRET CAT HAS APPEARED! ✦"); }
+    else if (goodClass(best.stars, best.finish)) { rareChime(best.stars); toast(`★ RARE DROP! A ${cardLabel(best)} CARD IS UP FOR GRABS!`); }
+    if (goodClass(best.stars, best.finish) && S.tab === "drop") setTimeout(() => { document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 450); }, 700);
+  }
   S.lastDrop = d; if (S.tab === "drop") render();
 }
 
@@ -932,10 +1049,10 @@ function indexView() {
   const best = {};
   for (const c of S.mine) if (!best[c.character_id] || cardPoints(c) > cardPoints(best[c.character_id])) best[c.character_id] = c;
   const found = Object.keys(best).length;
-  const all = Array.from({length: POOL + CATS.length}, (_, k) => k);
+  const all = [...Array.from({length: POOL + CATS.length}, (_, k) => k), ...Array.from({length: DUCKS}, (_, i) => DUCK_BASE + i)];
   const inSeries = k => S.ixSeries === "all" || charInfo(k).series === S.ixSeries;
   const list = all.filter(inSeries);
-  const seriesRows = [...SERIES, SECRET_SERIES].map(se => {
+  const seriesRows = [...SERIES, DUCK_SERIES, SECRET_SERIES].map(se => {
     const ks = all.filter(k => charInfo(k).series === se), got = ks.filter(k => best[k]).length;
     return {se, got, total: ks.length};
   });
@@ -947,7 +1064,7 @@ function indexView() {
   h += `<div class="ixgrid">${list.slice(0, S.ixLimit).map(k => {
     const b = best[k];
     return `<div class="ix ${b ? "got" : "missing"}" data-k="${k}"><canvas data-cid="${k}" data-s="${b ? b.stars : 1}" data-f="normal" ${b ? "" : 'data-sil="1"'}></canvas>
-      <div class="ixn">#${String(k + 1).padStart(3, "0")}</div><div class="ixname">${b ? esc(charInfo(k).name) : "???"}</div></div>`;
+      <div class="ixn">${isDuck(k) ? "🦆" + String(k - DUCK_BASE + 1).padStart(2, "0") : "#" + String(k + 1).padStart(3, "0")}</div><div class="ixname">${b ? esc(charInfo(k).name) : "???"}</div></div>`;
   }).join("")}</div>`;
   if (list.length > S.ixLimit) h += `<button class="wide alt" id="ixmore">SHOW MORE (${list.length - S.ixLimit} left)</button>`;
   return h;
